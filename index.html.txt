@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tıklama Oyunu + Market</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f0f0f0;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #game-container {
+      flex: 1;
+      text-align: center;
+      padding: 50px;
+    }
+
+    button {
+      padding: 15px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #click-button {
+      background-color: #28a745;
+      color: white;
+    }
+
+    #click-button:disabled {
+      background-color: #aaa;
+      cursor: not-allowed;
+    }
+
+    #restart-button {
+      margin-top: 20px;
+      background-color: #dc3545;
+      color: white;
+      display: none; /* Başta gizli */
+    }
+
+    #score, #increment, #time {
+      font-size: 24px;
+      margin: 10px;
+    }
+
+    #market-panel {
+      width: 320px;
+      background-color: white;
+      box-shadow: -3px 0 6px rgba(0,0,0,0.1);
+      padding: 20px;
+      overflow-y: auto;
+      text-align: center;
+    }
+
+    #market-panel h2 {
+      margin-top: 0;
+    }
+
+    #buy-upgrade {
+      background-color: #007bff;
+      color: white;
+      padding: 15px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    #buy-upgrade:disabled {
+      background-color: #aaa;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-container">
+    <h1>Tıklama Oyunu</h1>
+    <div id="score">Skor: 0</div>
+    <div id="increment">Artış: +1</div>
+    <div id="time">Süre: 15</div>
+
+    <button id="click-button">Tıkla!</button>
+    <br />
+    <button id="restart-button">Yeniden Başla</button>
+  </div>
+
+  <div id="market-panel">
+    <h2>Market</h2>
+    <button id="buy-upgrade">Katlayıcıyı +1 artır (<span id="upgrade-cost">50</span> puan)</button>
+  </div>
+
+  <script>
+    let score = parseInt(localStorage.getItem("score")) || 0;
+    let increment = parseInt(localStorage.getItem("increment")) || 1;
+    let timeLeft = 15;  // Süre 15 saniye
+    let gameStarted = false;
+    let timer = null;
+
+    const scoreEl = document.getElementById("score");
+    const incrementEl = document.getElementById("increment");
+    const timeEl = document.getElementById("time");
+    const clickBtn = document.getElementById("click-button");
+    const buyUpgradeBtn = document.getElementById("buy-upgrade");
+    const upgradeCostEl = document.getElementById("upgrade-cost");
+    const restartBtn = document.getElementById("restart-button");
+
+    function updateUI() {
+      scoreEl.textContent = "Skor: " + score;
+      incrementEl.textContent = "Artış: +" + increment;
+      upgradeCostEl.textContent = getUpgradeCost();
+      timeEl.textContent = "Süre: " + timeLeft;
+    }
+
+    function getUpgradeCost() {
+      return 50 * increment;
+    }
+
+    function startGame() {
+      if (gameStarted) return; // Eğer oyun zaten başladıysa tekrar başlamasın
+      gameStarted = true;
+      clickBtn.disabled = false;
+      buyUpgradeBtn.disabled = false;
+      restartBtn.style.display = "none";
+
+      timer = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = "Süre: " + timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          gameStarted = false;
+          clickBtn.disabled = true;
+          buyUpgradeBtn.disabled = true;
+          restartBtn.style.display = "inline-block";
+          alert("Oyun bitti! Skorun: " + score);
+        }
+      }, 1000);
+    }
+
+    clickBtn.addEventListener("click", () => {
+      if (!gameStarted) startGame();
+      if (timeLeft > 0) {
+        score += increment;
+        updateUI();
+        localStorage.setItem("score", score);
+      }
+    });
+
+    buyUpgradeBtn.addEventListener("click", () => {
+      const cost = getUpgradeCost();
+      if (score >= cost) {
+        score -= cost;
+        increment += 1;
+        updateUI();
+        localStorage.setItem("score", score);
+        localStorage.setItem("increment", increment);
+        alert("Katlayıcı başarıyla +1 arttı!");
+      } else {
+        alert("Yeterli puanın yok!");
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      // Oyunla ilgili değişkenleri sıfırla (localStorage’ı değiştirme)
+      timeLeft = 15;
+      gameStarted = false;
+      clearInterval(timer);
+      timer = null;
+
+      // Butonlar aktif hale gelsin
+      clickBtn.disabled = false;
+      buyUpgradeBtn.disabled = false;
+      restartBtn.style.display = "none";
+
+      updateUI();
+    });
+
+    // Başlangıçta UI güncelle
+    updateUI();
+
+    // Butonlar başlangıçta aktif olmalı
+    clickBtn.disabled = false;
+    buyUpgradeBtn.disabled = false;
+    restartBtn.style.display = "none";
+
+  </script>
+
+</body>
+</html>
